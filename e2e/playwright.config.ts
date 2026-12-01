@@ -47,7 +47,7 @@ export default defineConfig({
       url: FRONTEND_URL,
       reuseExistingServer: false,
       timeout: 60_000,
-      env: { API_PROXY_TARGET: "http://localhost:8081" },
+      env: { API_PROXY_TARGET: "http://localhost:8081", E2E: "true" },
     },
   ],
 });
