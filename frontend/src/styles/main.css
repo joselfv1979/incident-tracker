@@ -74,7 +74,7 @@
     @apply my-3;
   }
   a {
-    @apply text-primary underline-offset-2 hover:underline;
+    @apply text-primary underline underline-offset-2 hover:no-underline;
   }
 
   button {
@@ -126,6 +126,10 @@
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
     }
+  }
+
+  [tabindex='-1']:focus {
+    outline: none;
   }
 }
 
