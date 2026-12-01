@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   createIncident,
   getIncident,
@@ -16,6 +16,7 @@ import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import BaseTextarea from '@/components/ui/BaseTextarea.vue'
 import LoadingSkeleton from '@/components/ui/LoadingSkeleton.vue'
+import ButtonLink from '@/components/ui/ButtonLink.vue'
 import { useAuthStore } from '@/stores/auth'
 import { PRIORITIES, PRIORITY_LABELS, canEdit, isStaff } from '@/utils/incidents'
 
@@ -91,7 +92,7 @@ async function submit() {
 </script>
 
 <template>
-  <main class="mx-auto my-8 w-full max-w-2xl px-4">
+  <div class="mx-auto my-8 w-full max-w-2xl px-4">
     <h1 class="mb-1 text-2xl font-semibold tracking-tight">
       {{ isEdit ? 'Edit incident' : 'New incident' }}
     </h1>
@@ -147,13 +148,13 @@ async function submit() {
         <BaseButton type="submit" variant="primary" :loading="submitting">
           {{ isEdit ? 'Save' : 'Create' }}
         </BaseButton>
-        <RouterLink
+        <ButtonLink
+          variant="secondary"
           :to="id ? { name: 'incident-detail', params: { id } } : { name: 'incidents' }"
-          class="inline-flex items-center rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-fg no-underline shadow-sm hover:bg-subtle hover:no-underline"
         >
           Cancel
-        </RouterLink>
+        </ButtonLink>
       </div>
     </form>
-  </main>
+  </div>
 </template>

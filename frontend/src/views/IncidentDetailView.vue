@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
   assignIncident,
@@ -17,6 +17,7 @@ import AlertMessage from '@/components/ui/AlertMessage.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import LoadingSkeleton from '@/components/ui/LoadingSkeleton.vue'
 import UserAvatar from '@/components/ui/UserAvatar.vue'
+import ButtonLink from '@/components/ui/ButtonLink.vue'
 import { useAuthStore } from '@/stores/auth'
 import {
   STATUS_LABELS,
@@ -25,6 +26,7 @@ import {
   formatDate,
   isStaff,
 } from '@/utils/incidents'
+import { buildTitle } from '@/utils/pageTitle'
 
 const route = useRoute()
 const auth = useAuthStore()
@@ -43,6 +45,13 @@ const transitions = computed(() =>
   incident.value ? availableTransitions(incident.value.status, staff.value) : [],
 )
 const editable = computed(() => (incident.value ? canEdit(incident.value, auth.user) : false))
+
+watch(
+  () => incident.value?.title,
+  (title) => {
+    if (title) document.title = buildTitle(title)
+  },
+)
 
 function messageFor(error: unknown): string {
   if (error instanceof ApiError) {
@@ -94,7 +103,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="mx-auto my-8 w-full max-w-5xl px-4">
+  <div class="mx-auto my-8 w-full max-w-5xl px-4">
     <RouterLink :to="{ name: 'incidents' }" class="mb-4 inline-block text-sm">
       ← Back to incidents
     </RouterLink>
@@ -114,13 +123,9 @@ onMounted(async () => {
             <span v-if="incident.category" class="text-sm text-muted">{{ incident.category }}</span>
           </p>
         </div>
-        <RouterLink
-          v-if="editable"
-          :to="{ name: 'incident-edit', params: { id: incident.id } }"
-          class="button"
-        >
+        <ButtonLink v-if="editable" :to="{ name: 'incident-edit', params: { id: incident.id } }">
           Edit
-        </RouterLink>
+        </ButtonLink>
       </header>
 
       <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -130,7 +135,7 @@ onMounted(async () => {
             aria-labelledby="description-title"
           >
             <h2 id="description-title" class="mt-0 mb-2 text-base">Description</h2>
-            <p class="description m-0">{{ incident.description }}</p>
+            <p class="m-0 break-words whitespace-pre-wrap">{{ incident.description }}</p>
           </section>
 
           <IncidentTimeline :incident-id="incident.id" :version="timelineVersion" />
@@ -142,7 +147,9 @@ onMounted(async () => {
             aria-labelledby="details-title"
           >
             <h2 id="details-title" class="mt-0 mb-3 text-base">Details</h2>
-            <dl class="details text-sm">
+            <dl
+              class="m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm [&_dd]:m-0 [&_dt]:font-medium [&_dt]:text-muted"
+            >
               <dt>Reported by</dt>
               <dd class="flex items-center gap-2">
                 <UserAvatar :name="incident.reporter.name" />
@@ -215,5 +222,5 @@ onMounted(async () => {
         </aside>
       </div>
     </article>
-  </main>
+  </div>
 </template>

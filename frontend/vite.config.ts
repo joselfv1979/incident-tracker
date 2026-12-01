@@ -6,9 +6,11 @@ import tailwindcss from '@tailwindcss/vite'
 
 const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:8080'
 
+const isE2E = process.env.E2E === 'true'
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), vueDevTools(), tailwindcss()],
+  plugins: [vue(), ...(isE2E ? [] : [vueDevTools()]), tailwindcss()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

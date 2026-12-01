@@ -8,6 +8,7 @@ import PriorityBadge from '@/components/PriorityBadge.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import AlertMessage from '@/components/ui/AlertMessage.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import ButtonLink from '@/components/ui/ButtonLink.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import LoadingSkeleton from '@/components/ui/LoadingSkeleton.vue'
 import UserAvatar from '@/components/ui/UserAvatar.vue'
@@ -109,7 +110,7 @@ watch(() => route.query, load, { immediate: true })
 </script>
 
 <template>
-  <main class="mx-auto my-8 w-full max-w-5xl px-4">
+  <div class="mx-auto my-8 w-full max-w-5xl px-4">
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="m-0 text-2xl font-semibold tracking-tight">Incidents</h1>
@@ -117,7 +118,7 @@ watch(() => route.query, load, { immediate: true })
           {{ staff ? 'Every incident reported by the users.' : 'The incidents you have reported.' }}
         </p>
       </div>
-      <RouterLink :to="{ name: 'incident-new' }" class="button">New incident</RouterLink>
+      <ButtonLink :to="{ name: 'incident-new' }">New incident</ButtonLink>
     </div>
 
     <form
@@ -207,7 +208,7 @@ watch(() => route.query, load, { immediate: true })
               <td class="min-w-56">
                 <RouterLink
                   :to="{ name: 'incident-detail', params: { id: incident.id } }"
-                  class="font-medium text-fg hover:text-primary"
+                  class="font-medium text-fg no-underline hover:text-primary hover:underline"
                 >
                   {{ incident.title }}
                 </RouterLink>
@@ -237,5 +238,5 @@ watch(() => route.query, load, { immediate: true })
         <PaginationBar :page="result.page" :total-pages="result.totalPages" @change="goToPage" />
       </div>
     </div>
-  </main>
+  </div>
 </template>

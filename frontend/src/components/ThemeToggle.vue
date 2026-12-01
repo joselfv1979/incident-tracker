@@ -7,7 +7,7 @@ const { theme, toggle } = useTheme()
 <template>
   <button
     type="button"
-    class="icon-button"
+    class="px-2"
     :aria-label="theme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme'"
     @click="toggle"
   >

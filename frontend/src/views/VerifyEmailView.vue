@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { verifyEmail } from '@/api/auth'
 import { ApiError } from '@/api/http'
 import AlertMessage from '@/components/ui/AlertMessage.vue'
 import AuthLayout from '@/components/ui/AuthLayout.vue'
+import ButtonLink from '@/components/ui/ButtonLink.vue'
 
 const route = useRoute()
 const status = ref<'loading' | 'success' | 'error' | 'limited'>('loading')
@@ -32,7 +33,7 @@ onMounted(async () => {
       <AlertMessage variant="success">
         Your email has been verified. You can now log in.
       </AlertMessage>
-      <RouterLink :to="{ name: 'login' }" class="button mt-2">Log in</RouterLink>
+      <ButtonLink :to="{ name: 'login' }" class="mt-2">Log in</ButtonLink>
     </template>
 
     <AlertMessage v-else-if="status === 'limited'" variant="error">
@@ -43,7 +44,7 @@ onMounted(async () => {
       <AlertMessage variant="error">
         The link is invalid or has expired. Log in to request a new verification email.
       </AlertMessage>
-      <RouterLink :to="{ name: 'login' }" class="button mt-2">Go to log in</RouterLink>
+      <ButtonLink :to="{ name: 'login' }" class="mt-2">Go to log in</ButtonLink>
     </template>
   </AuthLayout>
 </template>
