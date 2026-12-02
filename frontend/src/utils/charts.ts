@@ -42,3 +42,15 @@ export function formatDay(date: string): string {
     timeZone: 'UTC',
   }).format(new Date(`${date}T00:00:00Z`))
 }
+
+/** Index of the point closest to a horizontal position inside the plot area. */
+export function nearestIndex(x: number, plotWidth: number, count: number): number {
+  if (count <= 1 || plotWidth <= 0) return 0
+  const ratio = Math.min(Math.max(x / plotWidth, 0), 1)
+  return Math.round(ratio * (count - 1))
+}
+
+/** Horizontal position of a point inside the plot area: the inverse of nearestIndex. */
+export function xOfIndex(index: number, plotWidth: number, count: number): number {
+  return count <= 1 ? 0 : (index / (count - 1)) * plotWidth
+}
