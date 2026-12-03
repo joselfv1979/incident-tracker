@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { promoteToAgent, register, verifyEmail } from "./api";
+import { promoteTo, promoteToAgent, register, verifyEmail } from "./api";
 import { PASSWORD } from "./env";
 import { waitForVerificationToken } from "./mailpit";
 
@@ -29,5 +29,11 @@ export async function createVerifiedUser(prefix: string): Promise<TestUser> {
 export async function createAgent(prefix: string): Promise<TestUser> {
   const user = await createVerifiedUser(prefix);
   await promoteToAgent(user.email);
+  return user;
+}
+
+export async function createAdmin(prefix: string): Promise<TestUser> {
+  const user = await createVerifiedUser(prefix);
+  await promoteTo(user.email, "ADMIN");
   return user;
 }

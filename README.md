@@ -7,6 +7,48 @@ A web application to **register, assign, track and resolve incidents** for a dev
 
 Anyone can create an account (with email verification) and report a problem. Agents assign it, move it through a status workflow, discuss it in comments (including internal notes) and consult statistics. Every change is kept in a history.
 
+## Screenshots
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/incidents-dark.png">
+  <img alt="The incident list with filters, status and priority badges" src="docs/screenshots/incidents-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/incident-detail-dark.png">
+  <img alt="An incident with its details, status actions and the activity timeline" src="docs/screenshots/incident-detail-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/statistics-dark.png">
+  <img alt="The statistics page with the trend chart and a tooltip" src="docs/screenshots/statistics-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/statistics-chart-dark.png">
+  <img alt="The trend chart with the values of a day" src="docs/screenshots/statistics-chart-light.png" width="100%">
+</picture>
+
+<details>
+<summary>More screenshots</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/users-dark.png">
+  <img alt="The user administration page" src="docs/screenshots/users-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/login-dark.png">
+  <img alt="The login page" src="docs/screenshots/login-light.png" width="50%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/incidents-mobile-dark.png">
+  <img alt="The incident list on a phone" src="docs/screenshots/incidents-mobile-light.png" width="30%">
+</picture>
+
+</details>
+
 ## Features
 
 - **Open registration with email verification**, and JWT authentication.
@@ -167,6 +209,22 @@ pnpm test
 pnpm report                        # HTML report
 pnpm services:down
 ```
+
+### Screenshots
+
+The images in `docs/screenshots/` are generated, not drawn by hand: a Playwright
+script seeds demo data in the isolated end-to-end environment and photographs
+the application in the light and dark themes. Run it again when the interface
+changes visibly:
+
+```bash
+cd e2e
+pnpm screenshots
+pnpm services:down
+```
+
+It needs Docker (or Podman) and replaces the images in `docs/screenshots/`.
+Commit them only when they really changed: every version stays in the history.
 
 ## Status
 

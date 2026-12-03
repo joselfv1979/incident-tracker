@@ -157,6 +157,8 @@ Every dependency is code you must trust, so add them sparingly.
 
 - Update the README and `docs/` when a change affects how the project is set up, run or used.
 - `docs/PROJECT_OVERVIEW.md` describes the purpose, structure, entities and roadmap. Keep it in sync when they change.
+- When you change the interface in a visible way, regenerate the screenshots with
+  `pnpm screenshots` (see the README) in the same pull request.
 
 ## Reporting problems and proposing features
 
