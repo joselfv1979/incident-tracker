@@ -152,15 +152,15 @@ watch(
       <svg
         ref="svg"
         :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
-        class="trend-svg"
+        class="h-auto w-full"
         role="img"
         :aria-label="`Incidents created and resolved per day: ${totalCreated} created and ${totalResolved} resolved in ${points.length} days`"
       >
         <g :transform="`translate(${MARGIN.left}, ${MARGIN.top})`">
           <g v-for="tick in ticks" :key="tick">
-            <line class="trend-grid" x1="0" :x2="plotWidth" :y1="yOf(tick)" :y2="yOf(tick)" />
+            <line class="stroke-line" x1="0" :x2="plotWidth" :y1="yOf(tick)" :y2="yOf(tick)" />
             <text
-              class="trend-tick"
+              class="fill-muted text-[11px]"
               x="-8"
               :y="yOf(tick)"
               text-anchor="end"
@@ -169,12 +169,16 @@ watch(
               {{ tick }}
             </text>
           </g>
-          <path class="trend-created" :d="createdPath" fill="none" />
-          <path class="trend-resolved" :d="resolvedPath" fill="none" />
+          <path class="trend-created stroke-primary stroke-2" :d="createdPath" fill="none" />
+          <path
+            class="trend-resolved stroke-success stroke-2 [stroke-dasharray:6_4]"
+            :d="resolvedPath"
+            fill="none"
+          />
           <text
             v-for="label in labels"
             :key="label.text"
-            class="trend-tick"
+            class="fill-muted text-[11px]"
             :x="label.x"
             :y="plotHeight + 18"
             :text-anchor="label.x === 0 ? 'start' : label.x === plotWidth ? 'end' : 'middle'"
