@@ -43,7 +43,9 @@ class OpenApiDocumentationTest extends AbstractIntegrationTest {
             new Operation("/api/incidents/{incidentId}/comments/{commentId}", "delete"),
             new Operation("/api/stats/summary", "get"),
             new Operation("/api/stats/trend", "get"),
-            new Operation("/api/stats/resolution-time", "get"));
+            new Operation("/api/stats/resolution-time", "get"),
+            new Operation("/api/demo/status", "get"),
+            new Operation("/api/demo/login", "post"));
 
     @Autowired
     MockMvc mockMvc;
@@ -75,6 +77,9 @@ class OpenApiDocumentationTest extends AbstractIntegrationTest {
         }
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(jsonPath("$.paths['/api/health'].get.security").isEmpty());
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(jsonPath("$.paths['/api/demo/status'].get.security").isEmpty())
+                .andExpect(jsonPath("$.paths['/api/demo/login'].post.security").isEmpty());
     }
 
     @Test

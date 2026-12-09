@@ -159,6 +159,12 @@ Every dependency is code you must trust, so add them sparingly.
 - `docs/PROJECT_OVERVIEW.md` describes the purpose, structure, entities and roadmap. Keep it in sync when they change.
 - When you change the interface in a visible way, regenerate the screenshots with
   `pnpm screenshots` (see the README) in the same pull request.
+- The demo data lives in `DemoData.java` and the screenshots and the demo end-to-end
+  tests rely on it (`e2e/support/demo.ts`). If you change it, run `pnpm test:demo`
+  and regenerate the screenshots.
+- To try the demo locally use its own database (`docker compose -f docker-compose.demo.yml
+  up -d`) and the `demo` profile; see the README. The application refuses to run the
+  demo on a database that holds other data.
 
 ## Reporting problems and proposing features
 

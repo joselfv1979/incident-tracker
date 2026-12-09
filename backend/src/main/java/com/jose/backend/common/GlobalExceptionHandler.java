@@ -3,6 +3,7 @@ package com.jose.backend.common;
 import com.jose.backend.auth.EmailNotVerifiedException;
 import com.jose.backend.auth.InvalidCredentialsException;
 import com.jose.backend.auth.InvalidVerificationTokenException;
+import com.jose.backend.auth.RegistrationDisabledException;
 import com.jose.backend.comment.CommentNotFoundException;
 import com.jose.backend.incident.IncidentNotFoundException;
 import com.jose.backend.incident.InvalidStatusTransitionException;
@@ -65,5 +66,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(e.getRetryAfterSeconds()))
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, e.getMessage()));
+    }
+
+    @ExceptionHandler(RegistrationDisabledException.class)
+    ProblemDetail handleRegistrationDisabled(RegistrationDisabledException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
     }
 }

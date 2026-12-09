@@ -133,6 +133,9 @@ The backend reads its configuration from environment variables. `.env.example` l
 | `VERIFICATION_RESEND_COOLDOWN` | Minimum time between verification emails | `60s` |
 | `API_DOCS_ENABLED` | Serve the OpenAPI specification and Swagger UI | `true` |
 | `SERVER_PORT` | Backend port | `8080` |
+| `DEMO_ENABLED` | Also enabled by the demo profile | `false` |
+| `DEMO_RESET_TIME` | Reset de database each 4 hours | `04:00` |
+| `DEMO_ZONE` | Time zone | `Europe/Madrid` |
 
 The values in `.env.example` are for local development. **Any public deployment must use its own random `JWT_SECRET`, a strong administrator password and a real SMTP server.**
 
@@ -210,10 +213,62 @@ pnpm report                        # HTML report
 pnpm services:down
 ```
 
+## Demo mode
+
+The demo is meant to be explored in a few seconds, with no registration and no data to
+create. It runs the same application in a mode where:
+
+- Six made-up users and fifteen incidents over four weeks are created when it starts
+  with an empty database: different statuses and priorities, comments, an internal note
+  and statistics with activity.
+- The login page offers one-click access as an administrator, an agent or a user.
+  There are no passwords to share: the access exists only in demo mode.
+- Registration is disabled (there is no mail server and the content is public).
+- The data is reset every day at `DEMO_RESET_TIME` (`04:00` in `DEMO_ZONE`). The ids
+  stay the same, so an open session keeps working after a reset.
+- A banner says it is a demo and when it resets.
+
+### Try it locally
+
+The demo has a database of its own, in its own container, so it never touches your
+development data:
+
+```bash
+# 1. The demo database: port 5434, in memory, empty on every start
+docker compose -f docker-compose.demo.yml up -d --wait
+
+# 2. The backend with the "demo" profile (JWT_SECRET still comes from .env)
+set -a; source .env; set +a
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+
+# 3. The frontend, as usual (in another terminal)
+cd frontend && pnpm dev
+```
+
+Stop the development backend first: both use port 8080. When you are done:
+
+```bash
+docker compose -f docker-compose.demo.yml down
+```
+
+The demo deletes and recreates everything every day, so it **refuses to start, and
+refuses to reset, on a database that holds anything but demo data**. If you see that
+error, you are pointing it at the wrong database. Do not set `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` in the demo either: the reset would delete that administrator.
+
+| Database | Port | Used by |
+|----------|------|---------|
+| `incidents` | 5432 | Development (`docker-compose.yml`) |
+| `e2e` | 5433 | End-to-end tests (`e2e/docker-compose.yml`) |
+| `incidents_demo` | 5434 | The demo (`docker-compose.demo.yml`) |
+
+The screenshots in this README are taken from the demo, so they show what a visitor
+sees.
+
 ### Screenshots
 
 The images in `docs/screenshots/` are generated, not drawn by hand: a Playwright
-script seeds demo data in the isolated end-to-end environment and photographs
+script uses the demo mode in the isolated end-to-end environment and photographs
 the application in the light and dark themes. Run it again when the interface
 changes visibly:
 
