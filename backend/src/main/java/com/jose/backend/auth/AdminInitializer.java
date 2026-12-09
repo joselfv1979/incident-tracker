@@ -1,5 +1,6 @@
 package com.jose.backend.auth;
 
+import com.jose.backend.demo.DemoProperties;
 import com.jose.backend.user.Role;
 import com.jose.backend.user.User;
 import com.jose.backend.user.UserRepository;
@@ -20,16 +21,23 @@ public class AdminInitializer implements ApplicationRunner {
     private final AdminProperties properties;
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
+    private final DemoProperties demo;
 
     public AdminInitializer(
-            AdminProperties properties, UserRepository users, PasswordEncoder passwordEncoder) {
+            AdminProperties properties, UserRepository users, PasswordEncoder passwordEncoder, DemoProperties demo) {
         this.properties = properties;
         this.users = users;
         this.passwordEncoder = passwordEncoder;
+        this.demo = demo;
     }
 
     @Override
     public void run(ApplicationArguments args) {
+        if (demo.enabled()) {
+            log.info("Demo mode: the administrator from the environment is not created");
+            return;
+        }
+
         String email = properties.email();
         String password = properties.password();
         if (email == null || email.isBlank() || password == null || password.isBlank()) {

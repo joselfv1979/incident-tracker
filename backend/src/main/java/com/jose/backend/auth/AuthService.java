@@ -59,6 +59,11 @@ public class AuthService {
         }
         failedLogins.reset(email);
 
+        return issueToken(user);
+    }
+
+    /** Signs a token for a user whose identity has already been checked. */
+    public LoginResponse issueToken(User user) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(String.valueOf(user.getId()))

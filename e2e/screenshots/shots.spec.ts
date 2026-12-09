@@ -2,8 +2,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import { logIn } from "../support/ui";
-import { FEATURED_TITLE, MARTA } from "./demo";
+import { FEATURED_TITLE } from "../support/demo";
 
 const OUT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -23,14 +22,19 @@ test("take the screenshots", async ({ page }, testInfo) => {
       caret: "hide",
     });
 
-  await test.step("login", async () => {
+  await test.step("the demo access", async () => {
     await page.goto("/login");
-    await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Try the demo" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /^Administrator/ }),
+    ).toBeVisible();
     await shot("login");
   });
 
   await test.step("the incident list", async () => {
-    await logIn(page, MARTA);
+    await page.getByRole("button", { name: /^Administrator/ }).click();
     await expect(
       page.getByRole("link", { name: FEATURED_TITLE }),
     ).toBeVisible();

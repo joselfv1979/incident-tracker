@@ -1,0 +1,22 @@
+# The database of the demo. It is separate from the development one: another project, container,
+# port and database name, so starting or stopping one never touches the other.
+name: incident-tracker-demo
+
+services:
+  db:
+    image: postgres:16
+    container_name: incidents-demo-db
+    environment:
+      POSTGRES_DB: incidents_demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo # throwaway: this database only holds sample data
+    ports:
+      - "127.0.0.1:5434:5432"
+    # Disposable: every start gives an empty database and the demo creates its data again
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d incidents_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20

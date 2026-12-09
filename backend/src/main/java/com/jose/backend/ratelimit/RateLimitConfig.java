@@ -39,6 +39,7 @@ public class RateLimitConfig implements WebMvcConfigurer {
         limit(registry, "/api/auth/register", properties.register(), "register");
         limit(registry, "/api/auth/resend-verification", properties.resend(), "resend");
         limit(registry, "/api/auth/verify-email", properties.verify(), "verify");
+        limit(registry, "/api/demo/login", properties.login(), "demo-login");
     }
 
     // Each endpoint gets its own limiter, so using one does not use up the others
