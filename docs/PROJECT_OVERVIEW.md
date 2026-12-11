@@ -1,8 +1,10 @@
 # Incident Tracker — Project Overview
 
+**English** | [Español](PROJECT_OVERVIEW.es.md)
+
 A learning project built step by step: a web application to **register, assign, track and resolve incidents** for a development or support team.
 
-> Status snapshot: November 2026. The functional product (phases 0 to 5) is complete and the quality phase (phase 6) is under way.
+> Status snapshot: December 2026. The product is complete and tested. What is left is publishing it.
 
 ## Contents
 
@@ -12,8 +14,6 @@ A learning project built step by step: a web application to **register, assign, 
 4. [Learning objectives by stage](#4-learning-objectives-by-stage)
 5. [What has been done so far](#5-what-has-been-done-so-far)
 6. [What is left to do](#6-what-is-left-to-do)
-
----
 
 ## 1. Purpose
 
@@ -25,6 +25,7 @@ Incident Tracker centralizes incident management in one place:
 - Agents **assign** it to an owner, move it through a **status workflow** and discuss it in **comments**, including internal notes that the reporter does not see.
 - Every change is kept in a **history**, shown together with the comments in a timeline.
 - Agents and administrators consult **statistics**: workload, trends and resolution times.
+- Administrators manage the **roles** of the users from the application.
 
 ### The roles
 
@@ -34,13 +35,11 @@ Incident Tracker centralizes incident management in one place:
 | `AGENT` | Member of the development or support team | Sees all incidents, changes status and priority, assigns, writes internal notes, sees statistics |
 | `ADMIN` | An agent who also administers the system | Everything an agent does, plus managing roles and moderating comments |
 
-Registration is **open** so anyone can try the application, with **email verification**. Everybody starts as `USER`, and an administrator promotes the people who join the team.
+Registration is **open**, with **email verification**: everybody starts as `USER`, and an administrator promotes the people who join the team. A **demo mode** with sample data and one-click access lets anyone explore the application in seconds.
 
 ### The goal behind the product
 
 The project is also a **portfolio and learning vehicle**. It is built the way a professional team would work: one branch and one pull request per task, automated checks on every change, security considered from the start, and decisions that can be explained and defended.
-
----
 
 ## 2. Structure
 
@@ -50,9 +49,9 @@ The project is also a **portfolio and learning vehicle**. It is built the way a 
 |-------|------------|
 | Backend | Java 21, Spring Boot 4, Spring Web, Spring Data JPA, Spring Security (OAuth2 resource server, JWT with HS256), Bean Validation, Lombok, Spring Mail |
 | Database | PostgreSQL 16, Flyway migrations |
-| Frontend | Vue 3 (Composition API), TypeScript, Vite, Pinia, Vue Router, pnpm |
-| Quality | JUnit 5, Mockito, Testcontainers · Vitest, Vue Test Utils · ESLint, Oxlint, Prettier |
-| Tooling | Docker Compose (PostgreSQL and Mailpit), GitHub Actions, Dependabot |
+| Frontend | Vue 3 (Composition API), TypeScript, Vite, Pinia, Vue Router, Tailwind CSS, pnpm |
+| Quality | JUnit 5, Mockito, Testcontainers · Vitest, Vue Test Utils · Playwright with axe · ESLint, Oxlint, Prettier |
+| Tooling | Docker Compose, GitHub Actions, Dependabot |
 
 ### Repository layout
 
@@ -63,36 +62,25 @@ incident-tracker/
 │   │   ├── auth/                    Login, registration, email verification, JWT
 │   │   ├── comment/                 Incident comments, internal notes
 │   │   ├── common/                  Error handling, pagination
-│   │   ├── config/                  Security and JWT configuration
+│   │   ├── config/                  Security, JWT and OpenAPI configuration
+│   │   ├── demo/                    Demo mode: sample data, one-click access, daily reset
 │   │   ├── health/                  Health check
 │   │   ├── history/                 Change history (written by an event listener)
 │   │   ├── incident/                Incidents, workflow, filters
+│   │   ├── ratelimit/               Rate limiting
 │   │   ├── stats/                   Statistics queries
 │   │   └── user/                    Users, roles, current user
-│   ├── src/main/resources/
-│   │   ├── application.properties
-│   │   └── db/migration/            V1 to V5 Flyway scripts
+│   ├── src/main/resources/          Configuration, "demo" profile and Flyway migrations (V1 to V5)
 │   └── src/test/                    Unit and integration tests
 ├── frontend/                        Vue 3 single-page application
-│   └── src/
-│       ├── api/                     HTTP client and one module per API area
-│       ├── components/              Reusable components (badges, charts, timeline...)
-│       ├── router/                  Routes and guards
-│       ├── stores/                  Pinia authentication store
-│       ├── styles/
-│       ├── utils/                   Pure helpers (workflow rules, charts, timeline)
-│       └── views/                   Login, registration, incidents, statistics
-├── docs/                            Project documentation
-├── .github/
-│   ├── workflows/ci.yml             Build and test on every pull request
-│   ├── ISSUE_TEMPLATE/              Bug report and feature request forms
-│   ├── pull_request_template.md
-│   └── dependabot.yml
+│   └── src/                         api, components, composables, router, stores, styles, utils, views
+├── e2e/                             Playwright tests (application, demo, accessibility) and screenshots
+├── docs/                            Documentation, screenshots and the translations check
+├── .github/                         CI workflow, issue forms, pull request template, Dependabot
 ├── docker-compose.yml               PostgreSQL and Mailpit for development
+├── docker-compose.demo.yml          The database of the demo
 ├── .env.example                     Variables the application needs
-├── .editorconfig  .gitattributes  .gitignore
-├── LICENSE                          MIT
-└── README.md
+└── README.md  CONTRIBUTING.md  LICENSE
 ```
 
 ### API at a glance
@@ -106,30 +94,31 @@ incident-tracker/
 | History | `GET /api/incidents/{id}/history` |
 | Comments | `GET` and `POST /api/incidents/{id}/comments` · `PUT` and `DELETE /api/incidents/{id}/comments/{commentId}` |
 | Statistics (staff) | `GET /api/stats/summary` · `GET /api/stats/trend` · `GET /api/stats/resolution-time` |
+| Demo | `GET /api/demo/status` · `POST /api/demo/login` (only in demo mode) |
 
 ### Frontend routes
 
-`/login` · `/register` · `/verify-email` · `/incidents` · `/incidents/new` · `/incidents/:id` · `/incidents/:id/edit` · `/stats` (staff only)
+`/login` · `/register` · `/verify-email` · `/incidents` · `/incidents/new` · `/incidents/:id` · `/incidents/:id/edit` · `/stats` (staff) · `/admin/users` (administrators) · a "Page not found" page for any other address.
 
 ### Key design decisions
 
 - **Stateless API**: JWT in the `Authorization` header, no sessions and no cookies, so no CSRF.
 - **Roles are read from the database on every request**, not from the token, so a role change or a deleted account takes effect immediately.
 - **Visibility rules live in the backend.** A user asking for somebody else's incident gets `404`, as if it did not exist. The UI only hides what the backend would reject.
-- **History through events**: `IncidentService` publishes an `IncidentChanged` event and a listener in the `history` package stores it in the same transaction. The incident package does not depend on the history package.
+- **History through events**: `IncidentService` publishes an `IncidentChanged` event and a listener in the `history` package stores it in the same transaction.
 - **Verification emails are sent after the transaction commits**, and only a hash of the token is stored.
-- **Statistics are aggregated in the database**, in UTC.
-- **No charting library**: CSS bars and an SVG line chart, with a data table for accessibility.
+- **Rate limiting** per address on registration, login and verification, and per account on failed logins, with a sliding window in memory. IPv6 clients are grouped by their /64 prefix, and the forwarding headers are never read by hand.
+- **Demo mode** on a database of its own, with sample data created through the real services, a daily reset that keeps the ids (so open sessions survive) and a guard that refuses to run on a database holding anything else.
+- **Statistics are aggregated in the database**, in UTC, and drawn without a charting library: the chart can be read with the keyboard and has a data table.
+- **Design system**: color tokens for a light and a dark theme, accessible contrast and visible focus. Accessibility is part of the tests: the end-to-end tests run axe on the main pages in both themes.
 - **Tests use a throwaway PostgreSQL** started by Testcontainers.
 
 ### Working conventions
 
-- One branch per task: `feat/…`, `fix/…`, `chore/…`, `ci/…`, `docs/…`, `test/…`.
+- One branch per task: `feat/…`, `fix/…`, `docs/…`, `test/…`, `chore/…`, `ci/…`, `refactor/…`.
 - Commits and pull request titles follow Conventional Commits.
-- Every pull request uses the template, passes the `backend` and `frontend` checks and is merged with **squash and merge** into `main`.
-- All project documentation is written in English.
-
----
+- Every pull request uses the template, passes the CI checks and is merged with **squash and merge** into `main`.
+- The English documents are the source and each one has a Spanish translation next to it.
 
 ## 3. Entities and relationships
 
@@ -267,8 +256,6 @@ Any other transition returns `409`. `resolved_at` is set when an incident is res
 | `V4__comment_internal_and_edited` | `comments.internal` and `comments.edited_at` |
 | `V5__stats_indexes` | Indexes on `created_at` and `resolved_at` |
 
----
-
 ## 4. Learning objectives by stage
 
 For each stage: what you practice, and a question to check that you can explain it without looking.
@@ -280,14 +267,10 @@ For each stage: what you practice, and a question to check that you can explain 
 - Work with branches, pull requests and squash merges, and write Conventional Commits.
 - Configure the repository: `.gitignore`, `.editorconfig`, `.gitattributes`, license and templates.
 - Set up continuous integration with GitHub Actions and protect `main` with required checks.
-- Run PostgreSQL and a fake mail server with Docker Compose.
 - Reduce supply-chain risk: pnpm with a release quarantine and blocked install scripts, Dependabot with a cooldown, least-privilege workflow permissions.
-- Keep a personal project isolated from a work environment (a separate WSL distribution, Git identity and Maven settings).
+- Keep a personal project isolated from a work environment.
 
-**Self-check**
-
-- Why does squash merge make `git branch -d` complain, and why is that safe?
-- What does `minimumReleaseAge` protect you from, and what does it not?
+**Self-check:** why does squash merge make `git branch -d` complain, and why is that safe?
 
 ### Stage 1 — Relational modeling and persistence
 
@@ -295,195 +278,167 @@ For each stage: what you practice, and a question to check that you can explain 
 
 - Design tables, keys, constraints and indexes.
 - Evolve a schema with versioned Flyway migrations, and never edit an applied one.
-- Map tables to JPA entities with lazy relationships.
-- Understand why `ddl-auto=validate` is the right companion of Flyway.
+- Map tables to JPA entities with lazy relationships, and understand why `ddl-auto=validate` is the companion of Flyway.
 
-**Self-check**
-
-- Why are enums stored as strings with a `CHECK` constraint?
-- What happens if you modify `V1__init.sql` after it has been applied?
+**Self-check:** what happens if you modify `V1__init.sql` after it has been applied?
 
 ### Stage 2 — Authentication and authorization
 
 **Objectives**
 
-- Hash passwords with BCrypt and understand its 72-byte limit.
-- Issue and validate JWTs with Spring Security as an OAuth2 resource server.
-- Authorize by role with `@PreAuthorize`, and read roles from the database instead of the token.
+- Hash passwords with BCrypt and issue and validate JWTs with Spring Security.
+- Authorize by role, reading roles from the database instead of the token.
 - Build open registration with email verification: random single-use tokens stored as hashes, expiry, resend cooldown, and responses that do not reveal which emails exist.
-- Send email after the transaction commits, with a development mail server.
 - On the frontend: a Pinia auth store, route guards, an HTTP client that reacts to `401`, and avoiding open redirects.
-- Understand the trade-offs of keeping the token in `sessionStorage`.
 
-**Self-check**
+**Self-check:** why does login answer the same way for an unknown email and a wrong password?
 
-- Why does login answer the same way for an unknown email and a wrong password?
-- What is lost when roles come from the token, and what is the cost of reading them from the database?
-
-### Stage 3 — Designing a REST API and a state machine
+### Stage 3 — REST API and state machine
 
 **Objectives**
 
-- Design endpoints, DTOs and validation; handle errors consistently with `ProblemDetail`.
+- Design endpoints, DTOs and validation, and handle errors consistently with `ProblemDetail`.
 - Model a workflow as an explicit state machine, with the rules in one testable place.
 - Enforce visibility by role, answering `404` instead of `403` to avoid leaking existence.
 - Build dynamic filters with JPA Specifications, escape search text and whitelist sort fields.
-- Paginate, and avoid the N+1 query problem with entity graphs.
-- On the frontend: filters stored in the URL, data loading with protection against out-of-order responses, and rendering user text safely.
 
-**Self-check**
-
-- Why is the sort field restricted to a closed list?
-- What could go wrong if the UI were the only place that enforced the workflow?
+**Self-check:** why is the sort field restricted to a closed list?
 
 ### Stage 4 — Domain events and audit trails
 
 **Objectives**
 
-- Decouple modules with Spring events, and choose between a plain listener (same transaction) and an after-commit listener.
+- Decouple modules with Spring events, choosing between a plain listener and an after-commit listener.
 - Record an audit trail atomically with the change it describes.
-- Merge two sources of data into a single chronological timeline.
-- Handle partial failures in the UI: each block loads and fails on its own.
+- Merge two sources of data into one chronological timeline, and handle partial failures in the UI.
 
-**Self-check**
-
-- Why is the history written inside the transaction, while the verification email is sent after it?
-- What would be missed if someone modified incidents outside `IncidentService`?
+**Self-check:** why is the history written inside the transaction while the verification email is sent after it?
 
 ### Stage 5 — Aggregation and data visualization
 
 **Objectives**
 
-- Aggregate in the database with JPQL, native queries and projections.
-- Handle time zones deliberately (UTC days) and fill empty days with zeros.
-- Draw charts without a library: scaling, SVG paths and axes.
-- Make charts accessible: not relying on color alone, text descriptions and data tables.
+- Aggregate in the database with JPQL, native queries and projections, and handle time zones deliberately.
+- Draw charts without a library, and make them accessible: not relying on color alone, a data table, and keyboard reading.
 
-**Self-check**
+**Self-check:** why is it better to count in SQL than to load every incident into Java?
 
-- Why is it better to count in SQL than to load every incident into Java?
-- What are the pros and cons of using a charting library here?
-
-### Stage 6 — Quality, documentation and readiness
+### Stage 6 — Quality: testing and documentation
 
 **Objectives**
 
 - Test against a real database with Testcontainers, sharing one container across the whole run.
-- Prove that all migrations work on an empty database.
-- Document the API with OpenAPI.
-- Write end-to-end tests for the main flows and run them in CI.
-- Write contribution guidelines.
+- Document the API with OpenAPI, and write end-to-end tests of the main flows that also run in CI.
+- Write contribution guidelines and keep the documentation in two languages in sync.
 
-**Self-check**
+**Self-check:** why is a real PostgreSQL better than an in-memory database for these tests?
 
-- Why is a real PostgreSQL better than an in-memory database for these tests?
-- Which flows deserve an end-to-end test, and which are better covered by unit tests?
-
-### Stage 7 — Hardening and deployment
+### Stage 7 — Interface design and accessibility
 
 **Objectives**
 
-- Rate-limit registration, login and resend endpoints.
-- Manage secrets outside the repository and rotate them.
-- Choose between a reverse proxy and CORS for production, and serve over HTTPS.
-- Configure a real SMTP provider.
-- Package the application with Docker and deploy it.
+- Build a design system with Tailwind: color tokens, light and dark themes, reusable components and no dead CSS.
+- Make the interface accessible: contrast, visible focus, skip link, focus moved to the heading after a navigation, accessible names, and automatic checks with axe.
+- Handle every state of a screen: loading, empty, error and retry.
 
-**Self-check**
+**Self-check:** why does the focus move to the heading when the page changes in a single-page application?
 
-- Which settings must differ between development and production, and where does each one come from?
-- What are the risks of an open registration on a public demo, and which defenses cover them?
+### Stage 8 — Hardening and the demo
 
----
+**Objectives**
+
+- Rate-limit the endpoints that can be abused, and understand the trade-offs: a lock per account lets someone annoy a user, and counters in memory do not scale to several instances.
+- Design a public demo: sample data, one-click access with no shared passwords, a daily reset and no registration.
+- Protect operations that delete data: the demo refuses to run on a database that holds anything else.
+
+**Self-check:** what could go wrong if the reset of the demo ran against the development database?
+
+### Stage 9 — Deployment
+
+**Objectives**
+
+- Package the application with Docker and choose where to host it.
+- Manage secrets outside the repository, serve it over HTTPS behind a reverse proxy, and configure the forwarding headers safely.
+
+**Self-check:** which settings must differ between development and production, and where does each one come from?
 
 ## 5. What has been done so far
 
 ### Phase 0 — Repository foundations ✅
 
-- Repository configuration: `.gitignore` (root, backend, frontend), `.editorconfig`, `.gitattributes`, `.env.example`, MIT license, `docs/` folder and recommended VS Code extensions.
-- Spring Boot backend and Vue 3 + TypeScript frontend initialized, with pnpm and its security settings (7-day release quarantine, build scripts blocked unless allowed).
-- `docker-compose.yml` with PostgreSQL 16, later extended with Mailpit (pinned version, ports bound to localhost).
-- GitHub Actions workflow with a `backend` and a `frontend` job; branch protection on `main` with required checks.
-- Pull request template, issue forms (bug report and feature request) and Dependabot configuration (Maven, pnpm, GitHub Actions, Docker Compose), including an `ignore` rule for `@types/node` major versions.
-- Development environment: a dedicated Ubuntu distribution on WSL with JDK 21, Docker Engine, Node through nvm, pnpm, and a personal Git identity separate from the work environment.
+- Repository configuration, MIT license, Spring Boot and Vue projects with pnpm and its security settings, Docker Compose, CI with required checks on `main`, issue and pull request templates, and Dependabot.
+- A dedicated development environment kept apart from the work one.
 
 ### Phase 1 — Database and domain ✅
 
-- Migration `V1` with users, incidents, comments and history; enums, JPA entities and Spring Data repositories.
-- Health check endpoint that queries the database, shown by the frontend, which validated the whole chain from browser to PostgreSQL.
+- Migration `V1`, enums, JPA entities and repositories, and a health check that validated the whole chain from browser to database.
 
 ### Phase 2 — Authentication ✅
 
-- Configuration from environment variables with a validated JWT secret, and an initial administrator created at startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
-- Login with BCrypt and JWT; stateless, role-based security.
-- Open registration with email verification (migration `V2`), resend with a cooldown, and Mailpit for development.
-- Users API: list, assignable users and role changes; roles read from the database on every request.
-- Frontend: login, registration and verification views, auth store, interceptor, route guards and session expiry handling.
+- Login with BCrypt and JWT, role-based security, open registration with email verification and Mailpit for development.
+- The users API and the frontend: login, registration and verification, auth store, route guards and session expiry handling.
 
 ### Phase 3 — Incident management ✅
 
-- Incident API: create, list with filters, sorting and pagination, detail, edit, status changes with workflow rules and assignment; visibility by role.
-- Frontend: incident list with filters stored in the URL, detail view with workflow buttons and assignee selector, and a create and edit form.
+- The incident API with filters, workflow rules, assignment and visibility by role, and its screens: list, detail and form.
 
 ### Phase 4 — History and comments ✅
 
-- Change history recorded through events, with a backfill migration (`V3`) for existing incidents.
-- Comments with internal notes, editing and deletion (migration `V4`).
-- Frontend: a timeline in the incident detail that merges changes and comments, with a comment form, editing and confirmed deletion.
+- Change history through events, comments with internal notes, and the timeline in the incident detail.
 
 ### Phase 5 — Statistics ✅
 
-- Statistics API: summary, daily trend and resolution time, with indexes (migration `V5`), restricted to staff.
-- Frontend dashboard with cards, bar lists and an SVG line chart, with a period selector and independent loading of each block.
-- Resilience: the session is kept when the server is unavailable, with a banner and a "Retry" button, and a retry button in the incident list.
+- The statistics API and the dashboard, with a chart that can be read with the keyboard, plus resilience when the server is unavailable.
 
 ### Phase 6 — Quality ✅
 
-- Integration tests moved to a throwaway PostgreSQL started with Testcontainers, with a shared container, a `test` profile, a migration test and a simpler CI job.
+- Integration tests on a throwaway PostgreSQL with Testcontainers, OpenAPI documentation with Swagger UI and end-to-end tests with Playwright, including accessibility checks.
+
+### Interface redesign ✅
+
+- Tailwind, a design system with a light and a dark theme, base components, redesigned pages, a skip link, focus management and page titles, a "Page not found" page, and the removal of the legacy CSS.
+
+### Hardening and demo ✅
+
+- Rate limiting with metrics, the user administration page, and the demo mode on its own database with sample data, one-click access and a daily reset.
+
+### Documentation ✅
+
+- README, contribution guide and this overview, screenshots generated from the demo, and Spanish translations of the three documents with a check that keeps them in sync.
 
 ### Problems solved along the way
 
 | Problem | Lesson |
 |---------|--------|
-| Enterprise Managed User account could not create pull requests | A managed account is tied to its company; use the personal account for personal projects |
-| Maven could not download dependencies (TLS handshake errors) | Distinguish network problems from build problems; a corporate network can interfere |
-| `release version 21 not supported` | The compiler uses the JDK it finds first; isolate toolchains per environment |
-| Port 8080 already in use | WSL distributions share the network of the host |
-| `Failed to resolve component` with no build error | A missing import in a template is not a compile error; strict checks and tests that mount the real view catch it |
+| A managed enterprise account could not create pull requests | A managed account is tied to its company; use the personal account for personal projects |
+| Maven could not download dependencies (TLS errors) | Distinguish network problems from build problems; a corporate network can interfere |
+| `Failed to resolve component` with no build error | A missing import in a template is not a compile error; tests that mount the real view catch it |
 | CORS errors in development | The Vite proxy keeps a single origin; a stale `VITE_API_URL` bypassed it |
-| Closing a Dependabot pull request by mistake | `Close with comment` sits next to `Comment`; Dependabot commands such as `@dependabot reopen` can recover it |
 | Logged out when the backend stopped | Only a rejected token should end a session, not any network error |
-| Spring Boot 4 package changes | Test and auto-configuration imports moved; read the compiler error rather than guessing |
-
----
+| End-to-end tests hit the registration rate limit | A protection that works must be turned off where tests legitimately act like an attacker |
+| axe flagged a Vue DevTools button | Development tools should not be part of the pages the tests inspect |
+| The demo did not seed on the development database | A job that deletes data needs its own database and a guard that refuses to touch anything else |
+| `router-link-active` did not apply to sibling routes | Libraries decide by route hierarchy: say what "inside a section" means in your own code |
 
 ## 6. What is left to do
 
-### Finish Phase 6
+### Deployment
 
-- [x] **Verify and merge Testcontainers** (the checklist in the previous step).
-- [x] **`feat/openapi-docs`**: interactive API documentation with springdoc (Swagger UI), descriptions and the bearer authentication scheme.
-- [x] **`test/e2e-playwright`**: end-to-end tests of registration and verification, login, creating and resolving an incident, and the statistics page, plus a CI job.
-- [x] **`docs/contributing`**: `CONTRIBUTING.md`, and a README review: the roadmap checkboxes, and the setup section, which still mentions running the whole stack with Docker Compose although the compose file only starts PostgreSQL and Mailpit.
-- [x] Simplify the statistics tests to assert exact totals now that they start from an empty database.
+- [ ] Choose the hosting: a VPS of your own or a managed platform.
+- [ ] Dockerfiles for the backend and the frontend, and a production Compose file with a persistent volume for the database.
+- [ ] Production configuration: secrets outside the repository, a reverse proxy with HTTPS and the forwarding headers set safely. A real SMTP server is only needed if registration is open.
+- [ ] Expose the rate limit metrics to administrators only.
+- [ ] Publish the live demo and link it from the README.
 
-### Before opening the demo to the public
+### Optional improvements
 
-- [x] **Rate limiting** on registration, login and resend verification.
-- [ ] **Production configuration**: a real SMTP provider, `APP_BASE_URL`, a random `JWT_SECRET`, a strong administrator password and secrets kept out of the repository.
-- [ ] **Reverse proxy or CORS** for the production domains, and HTTPS.
-- [ ] **Dockerfiles** for the backend and the frontend, and a deployment target.
+- [ ] A Spanish version of the application interface, with a language switch.
 - [ ] Clean up expired verification tokens with a scheduled task.
-- [x] Enable GitHub secret scanning and push protection, and pin GitHub Actions to commit hashes.
-- [ ] Decide whether to move the token to an `HttpOnly` cookie, which also requires CSRF protection.
-
-### Planned features
-
-- [ ] **User administration screen**: list users and change roles from the interface (the API already exists).
-- [ ] Tooltips on the trend chart, and "Retry" buttons on the detail and statistics views.
+- [ ] Pin GitHub Actions to commit hashes, and decide whether to move the token to an `HttpOnly` cookie (which also needs CSRF protection).
 - [ ] A partial-update `PATCH` for incidents, so `PUT` can stay a full replacement.
+- [ ] A search box in the user administration, for when there are many users.
 
-### Backlog (Phase 7)
+### Backlog
 
 - Attachments on incidents.
 - Email or webhook notifications.
@@ -491,10 +446,8 @@ For each stage: what you practice, and a question to check that you can explain 
 - SLAs and due-date alerts.
 - `@user` mentions in comments.
 - CSV export.
-- Dark mode and internationalization (ES/EN).
 
 ### Pending decisions
 
-- The open Dependabot pull request for Vitest 5: read its release notes and merge or close it.
 - Whether to adopt a charting library if richer charts are needed.
 - Whether to cache the statistics if the data grows.
