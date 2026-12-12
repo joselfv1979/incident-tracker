@@ -24,6 +24,7 @@
 - [ ] I added or updated tests where needed
 - [ ] I updated the documentation where needed
 - [ ] No secrets or credentials are committed
+- [ ] If I changed a document, I updated its Spanish version (`*.es.md`)
 
 ## Related issue
 

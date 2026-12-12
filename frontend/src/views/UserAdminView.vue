@@ -103,7 +103,7 @@ onMounted(load)
 </script>
 
 <template>
-  <main class="mx-auto my-8 w-full max-w-5xl px-4">
+  <div class="mx-auto my-8 w-full max-w-5xl px-4">
     <header class="mb-6">
       <h1 class="m-0 text-2xl font-semibold tracking-tight">Users</h1>
       <p class="mt-1 mb-0 text-sm text-muted">
@@ -215,5 +215,5 @@ onMounted(load)
         </div>
       </div>
     </template>
-  </main>
+  </div>
 </template>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatHours, niceMax, toPath, toPoints } from '@/utils/charts'
+import { formatHours, nearestIndex, niceMax, toPath, toPoints, xOfIndex } from '@/utils/charts'
 
 describe('niceMax', () => {
   it('rounds up to a round number', () => {
@@ -58,5 +58,41 @@ describe('formatHours', () => {
     expect(formatHours(0.5)).toBe('30 min')
     expect(formatHours(5.25)).toBe('5.3 h')
     expect(formatHours(72)).toBe('3.0 days')
+  })
+})
+
+describe('nearestIndex', () => {
+  it('picks the closest point to a position', () => {
+    // 5 points over 400 units: one every 100
+    expect(nearestIndex(0, 400, 5)).toBe(0)
+    expect(nearestIndex(140, 400, 5)).toBe(1)
+    expect(nearestIndex(160, 400, 5)).toBe(2)
+    expect(nearestIndex(400, 400, 5)).toBe(4)
+  })
+
+  it('keeps positions outside the plot at its edges', () => {
+    expect(nearestIndex(-50, 400, 5)).toBe(0)
+    expect(nearestIndex(900, 400, 5)).toBe(4)
+  })
+
+  it('handles a single point or an empty plot', () => {
+    expect(nearestIndex(200, 400, 1)).toBe(0)
+    expect(nearestIndex(200, 400, 0)).toBe(0)
+    expect(nearestIndex(200, 0, 5)).toBe(0)
+  })
+})
+
+describe('xOfIndex', () => {
+  it('spreads the points evenly and is the inverse of nearestIndex', () => {
+    expect(xOfIndex(0, 400, 5)).toBe(0)
+    expect(xOfIndex(2, 400, 5)).toBe(200)
+    expect(xOfIndex(4, 400, 5)).toBe(400)
+    for (let index = 0; index < 5; index += 1) {
+      expect(nearestIndex(xOfIndex(index, 400, 5), 400, 5)).toBe(index)
+    }
+  })
+
+  it('puts a single point at the start', () => {
+    expect(xOfIndex(0, 400, 1)).toBe(0)
   })
 })

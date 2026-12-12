@@ -1,5 +1,6 @@
 package com.jose.backend.auth;
 
+import com.jose.backend.demo.DemoProperties;
 import com.jose.backend.user.Role;
 import com.jose.backend.user.User;
 import com.jose.backend.user.UserRepository;
@@ -18,22 +19,30 @@ public class RegistrationService {
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher events;
     private final VerificationProperties properties;
+    private final DemoProperties demo;
 
     public RegistrationService(
             UserRepository users,
             EmailVerificationTokenRepository tokens,
             PasswordEncoder passwordEncoder,
             ApplicationEventPublisher events,
-            VerificationProperties properties) {
+            VerificationProperties properties,
+            DemoProperties demo) {
         this.users = users;
         this.tokens = tokens;
         this.passwordEncoder = passwordEncoder;
         this.events = events;
         this.properties = properties;
+        this.demo = demo;
     }
 
     @Transactional
     public void register(RegisterRequest request) {
+        // The demo has no mail server and its content is public: nobody signs up
+        if (demo.enabled()) {
+            throw new RegistrationDisabledException();
+        }
+
         String email = normalize(request.email());
         User user = users.findByEmail(email).orElse(null);
 

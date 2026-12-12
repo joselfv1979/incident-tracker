@@ -74,7 +74,7 @@
     @apply my-3;
   }
   a {
-    @apply text-primary underline-offset-2 hover:underline;
+    @apply text-primary underline underline-offset-2 hover:no-underline;
   }
 
   button {
@@ -127,94 +127,9 @@
       animation-duration: 0.01ms !important;
     }
   }
+
+  [tabindex='-1']:focus {
+    outline: none;
+  }
 }
 
-/* ── Components: the class names the views already use ─────────── */
-@layer components {
-  /* App shell */
-  .app-header {
-    @apply flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-surface px-4 py-3 sm:px-6;
-  }
-  .brand {
-    @apply flex items-center gap-2 text-base font-semibold text-fg no-underline hover:no-underline;
-  }
-  .brand-mark {
-    @apply inline-block size-6 rounded-md bg-primary;
-  }
-  .main-nav {
-    @apply flex items-center gap-1;
-  }
-  .main-nav a {
-    @apply rounded-md px-3 py-1.5 text-sm font-medium text-muted no-underline hover:bg-subtle hover:text-fg hover:no-underline;
-  }
-  .main-nav a.router-link-active {
-    @apply bg-subtle text-fg;
-  }
-  .header-actions {
-    @apply ml-auto flex items-center gap-2;
-  }
-  .user-chip {
-    @apply hidden items-center gap-2 text-sm sm:inline-flex;
-  }
-  .icon-button {
-    @apply px-2;
-  }
-  .app-footer {
-    @apply px-4 py-4 text-sm text-muted sm:px-6;
-  }
-  .banner {
-    @apply border-b border-warning-line bg-warning-bg px-4 py-3 text-sm sm:px-6;
-  }
-
-  /* Page layout */
-  .page {
-    @apply mx-auto my-8 w-full max-w-md px-4;
-  }
-
-  /* Forms */
-
-  /* A link that looks like a button */
-  .button {
-    @apply inline-flex items-center justify-center rounded-md border border-transparent bg-primary px-3 py-1.5 text-sm font-medium text-on-primary no-underline shadow-sm transition-colors hover:bg-primary-hover hover:no-underline;
-  }
-
-  /* Details */
-  .details {
-    @apply grid gap-x-4 gap-y-1;
-    grid-template-columns: max-content 1fr;
-  }
-  .details dt {
-    @apply font-medium text-muted;
-  }
-  .details dd {
-    @apply m-0;
-  }
-  .description {
-    @apply whitespace-pre-wrap;
-  }
-
-  /* Badges */
-  .badge {
-    @apply mr-1 inline-flex items-center rounded-full bg-subtle px-2 py-0.5 text-xs font-medium text-fg;
-  }
-
-  .trend-svg {
-    @apply h-auto w-full;
-  }
-  .trend-grid {
-    stroke: var(--c-line);
-  }
-  .trend-tick {
-    font-size: 11px;
-    fill: var(--c-muted);
-  }
-  .trend-created {
-    stroke: var(--c-primary);
-    stroke-width: 2;
-  }
-  .trend-resolved {
-    stroke: var(--c-success);
-    stroke-width: 2;
-    stroke-dasharray: 6 4;
-  }
-}

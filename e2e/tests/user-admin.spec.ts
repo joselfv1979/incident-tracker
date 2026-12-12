@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN_EMAIL, ADMIN_PASSWORD, FRONTEND_URL } from "../support/env";
+import { FRONTEND_URL } from "../support/env";
 import { logIn } from "../support/ui";
-import { createVerifiedUser } from "../support/users";
+import { createAdmin, createVerifiedUser } from "../support/users";
 
 test("an administrator promotes a user to agent", async ({ browser }) => {
+  const admin = await createAdmin("promoter");
   const user = await createVerifiedUser("promote");
 
   const adminContext = await browser.newContext({ baseURL: FRONTEND_URL });
@@ -20,17 +21,14 @@ test("an administrator promotes a user to agent", async ({ browser }) => {
     });
 
     await test.step("the administrator opens the user list", async () => {
-      await logIn(adminPage, {
-        name: "Administrator",
-        email: ADMIN_EMAIL,
-        password: ADMIN_PASSWORD,
-      });
+      await logIn(adminPage, admin);
       await adminPage.getByRole("link", { name: "Users" }).click();
       await expect(
         adminPage.getByRole("heading", { name: "Users", exact: true }),
       ).toBeVisible();
+      // The administrator cannot change their own role
       await expect(
-        adminPage.getByLabel("Role of Administrator", { exact: true }),
+        adminPage.getByLabel(`Role of ${admin.name}`, { exact: true }),
       ).toBeDisabled();
     });
 
