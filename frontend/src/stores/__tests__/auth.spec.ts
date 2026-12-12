@@ -3,8 +3,10 @@ import { createPinia, setActivePinia } from 'pinia'
 import * as authApi from '@/api/auth'
 import { ApiError } from '@/api/http'
 import { useAuthStore } from '@/stores/auth'
+import * as demoApi from '@/api/demo'
 
 vi.mock('@/api/auth')
+vi.mock('@/api/demo')
 
 function fakeJwt(expiresInSeconds: number): string {
   const encode = (value: object) =>
@@ -77,6 +79,22 @@ describe('auth store', () => {
 
     await expect(auth.login('test@example.com', 'secret-password')).rejects.toThrow('boom')
     expect(auth.isAuthenticated).toBe(false)
+  })
+
+  it('starts a session as a demo account', async () => {
+    vi.mocked(demoApi.demoLogin).mockResolvedValue({
+      accessToken: fakeJwt(3600),
+      tokenType: 'Bearer',
+      expiresIn: 3600,
+    })
+    vi.mocked(authApi.getMe).mockResolvedValue({ ...user, role: 'ADMIN' })
+
+    const auth = useAuthStore()
+    await auth.loginAsDemo('ADMIN')
+
+    expect(demoApi.demoLogin).toHaveBeenCalledWith('ADMIN')
+    expect(auth.isAuthenticated).toBe(true)
+    expect(auth.user?.role).toBe('ADMIN')
   })
 
   describe('loadUser', () => {
