@@ -1,6 +1,6 @@
 import { ADMIN_EMAIL, ADMIN_PASSWORD, API_URL } from "./env";
 
-async function call<T>(
+export async function call<T>(
   path: string,
   method: string,
   body?: unknown,
@@ -49,7 +49,10 @@ export async function createIncident(
   return incident.id;
 }
 
-export async function promoteToAgent(email: string): Promise<void> {
+export async function promoteTo(
+  email: string,
+  role: "AGENT" | "ADMIN",
+): Promise<void> {
   const adminToken = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
   // The newest users come first, so the one just created is on the first page
   const page = await call<{ content: { id: number; email: string }[] }>(
@@ -60,5 +63,7 @@ export async function promoteToAgent(email: string): Promise<void> {
   );
   const user = page.content.find((candidate) => candidate.email === email);
   if (!user) throw new Error(`User ${email} not found`);
-  await call(`/users/${user.id}/role`, "PATCH", { role: "AGENT" }, adminToken);
+  await call(`/users/${user.id}/role`, "PATCH", { role }, adminToken);
 }
+
+export const promoteToAgent = (email: string) => promoteTo(email, "AGENT");

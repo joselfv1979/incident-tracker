@@ -114,7 +114,7 @@ watch(days, loadPeriod)
 </script>
 
 <template>
-  <main class="mx-auto my-8 w-full max-w-5xl px-4">
+  <div class="mx-auto my-8 w-full max-w-5xl px-4">
     <header class="mb-8">
       <h1 class="m-0 text-2xl font-semibold tracking-tight">Statistics</h1>
       <p class="mt-1 mb-0 text-sm text-muted">
@@ -226,5 +226,5 @@ watch(days, loadPeriod)
         </section>
       </template>
     </section>
-  </main>
+  </div>
 </template>

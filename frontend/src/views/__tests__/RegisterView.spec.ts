@@ -2,12 +2,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RouterLinkStub, flushPromises, mount } from '@vue/test-utils'
 import { register } from '@/api/auth'
 import { ApiError } from '@/api/http'
+import { createPinia } from 'pinia'
+import { getDemoStatus } from '@/api/demo'
 import RegisterView from '@/views/RegisterView.vue'
 
 vi.mock('@/api/auth')
+vi.mock('@/api/demo')
 
 function mountRegister() {
-  return mount(RegisterView, { global: { stubs: { RouterLink: RouterLinkStub } } })
+  return mount(RegisterView, {
+    global: { plugins: [createPinia()], stubs: { RouterLink: RouterLinkStub } },
+  })
 }
 
 async function fill(wrapper: ReturnType<typeof mountRegister>, confirm = 'secret-password') {
@@ -22,6 +27,12 @@ async function fill(wrapper: ReturnType<typeof mountRegister>, confirm = 'secret
 describe('RegisterView', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(getDemoStatus).mockResolvedValue({
+      enabled: false,
+      resetTime: null,
+      timeZone: null,
+      accounts: [],
+    })
   })
 
   it('asks the user to check the email after registering', async () => {
@@ -61,5 +72,19 @@ describe('RegisterView', () => {
     await fill(wrapper)
 
     expect(wrapper.text()).toContain('Too many attempts')
+  })
+
+  it('explains that registration is disabled in the demo', async () => {
+    vi.mocked(getDemoStatus).mockResolvedValue({
+      enabled: true,
+      resetTime: '04:00',
+      timeZone: 'Europe/Madrid',
+      accounts: [],
+    })
+    const wrapper = mountRegister()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Registration is disabled in the demo')
+    expect(wrapper.find('form').exists()).toBe(false)
   })
 })
