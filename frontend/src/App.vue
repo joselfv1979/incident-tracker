@@ -1,17 +1,28 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import HealthStatus from '@/components/HealthStatus.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import NavLink from '@/components/ui/NavLink.vue'
+import DemoBanner from '@/components/DemoBanner.vue'
 import { useRouteFocus } from '@/composables/useRouteFocus'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_LABELS, isAdmin, isStaff } from '@/utils/incidents'
+import { useDemoStore } from './stores/demo'
 
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
+
+const demo = useDemoStore()
+const ready = ref(false)
+
+onMounted(async () => {
+  // The login page depends on knowing whether this is the demo: wait for it, but not for long
+  await Promise.race([demo.load(), new Promise((resolve) => setTimeout(resolve, 3000))])
+  ready.value = true
+})
 
 useRouteFocus()
 
@@ -49,6 +60,8 @@ function skipToContent() {
   >
     Skip to content
   </a>
+
+  <DemoBanner />
 
   <header
     class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-surface px-4 py-3 sm:px-6"

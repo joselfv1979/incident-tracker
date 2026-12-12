@@ -1,5 +1,7 @@
 # Contributing to Incident Tracker
 
+**English** | [Español](CONTRIBUTING.es.md)
+
 Thanks for your interest in the project. This guide explains how to set up the environment, how changes are made and what a good pull request looks like.
 
 ## Contents
@@ -15,8 +17,6 @@ Thanks for your interest in the project. This guide explains how to set up the e
 9. [Security](#security)
 10. [Documentation](#documentation)
 11. [Reporting problems and proposing features](#reporting-problems-and-proposing-features)
-
----
 
 ## Getting set up
 
@@ -44,7 +44,7 @@ cd backend && ./mvnw spring-boot:run
 cd frontend && pnpm install && pnpm dev
 ```
 
-Emails sent by the application (such as the verification link) do not leave your machine: open Mailpit at http://localhost:8025 to read them. The interactive API documentation is at http://localhost:8080/swagger-ui.html.
+Emails sent by the application (such as the verification link) do not leave your machine: open Mailpit at http://localhost:8025 to read them. The interactive API documentation is at http://localhost:8080/swagger-ui.html. To try the demo mode, which has its own database, see the README.
 
 Never put real credentials in `.env.example`. The `.env` file is ignored by Git.
 
@@ -61,6 +61,7 @@ Never put real credentials in `.env.example`. The `.env` file is ignored by Git.
   | `test/` | Tests only |
   | `chore/` | Tooling, configuration, dependencies |
   | `ci/` | Continuous integration |
+  | `refactor/` | Changes that do not alter behavior |
 
 - Keep branches small and focused. A branch that mixes unrelated things is hard to review.
 - Pull requests are merged with **squash and merge**, so every pull request becomes a single commit on `main`.
@@ -95,7 +96,9 @@ Before opening a pull request, run the checks of the part you changed (see [Test
 - **EditorConfig** (`.editorconfig`) defines indentation, line endings and encoding for every file. Install the plugin for your editor if it does not support it natively.
 - **Backend (Java)**: 4-space indentation, constructor injection, DTOs as records, and business rules in services, not in controllers. Do not return entities from the API.
 - **Frontend (TypeScript and Vue)**: Composition API with `<script setup lang="ts">`. ESLint, Oxlint and Prettier are configured, and `pnpm lint` fixes what it can: check `git diff` afterwards. Render user text as text, never with `v-html`.
-- Write code, comments, commit messages and documentation in **English**.
+- **Styling**: Tailwind utilities with the design tokens (`bg-surface`, `text-fg`, `border-line`...), not new rules in `main.css`. Colors must work in the light and the dark theme. `pnpm css:audit` lists the classes defined in the stylesheet that nothing uses.
+- Every `vi.fn()` in the tests needs its type parameter, for example `vi.fn<() => void>()`.
+- Write code, comments, commit messages and documentation in **English**. The Spanish versions of the documents are translations (see [Documentation](#documentation)).
 
 ## Tests
 
@@ -103,19 +106,17 @@ Before opening a pull request, run the checks of the part you changed (see [Test
 |------|---------|-------|
 | Backend | `cd backend && ./mvnw verify` | Needs Docker or Podman: the integration tests start a throwaway PostgreSQL with Testcontainers. They do not need `.env` or the development database |
 | Frontend | `cd frontend && pnpm lint && pnpm build && pnpm test:unit --run` | `pnpm build` also checks the types |
-| End to end | `cd e2e && pnpm services:up && pnpm test && pnpm services:down` | Uses its own isolated environment. See the README |
+| End to end | `cd e2e && pnpm services:up && pnpm test && pnpm services:down` | Uses its own isolated environment, with rate limiting turned off (the tests register and log in many users from one address). See the README |
+| Demo | `cd e2e && pnpm test:demo && pnpm services:down` | The same environment with the backend in demo mode |
 
 What to test:
 
 - A new rule or behavior comes with a test that fails without it.
 - Rules about who can do what (permissions and visibility) deserve a test for the allowed case **and** the forbidden one.
 - A bug fix starts with a test that reproduces the bug.
-- Add an end-to-end test only for a flow that matters to users and crosses the browser, the frontend and the backend. They are slow, so keep them few.
+- Add an end-to-end test only for a flow that matters to users and crosses the browser, the frontend and the backend. They are slow, so keep them few. The end-to-end tests also run automatic accessibility checks (axe) on the main pages in both themes.
 
 A green build does not prove that something is visible on screen. Open the application and try your change.
-
-The end-to-end environment turns rate limiting off (`RATE_LIMIT_ENABLED=false`),
-because the tests register and log in many users from a single address.
 
 ## Database changes
 
@@ -147,16 +148,19 @@ Every dependency is code you must trust, so add them sparingly.
 
 ## Security
 
-- **Never commit secrets**: passwords, tokens, keys or `.env` files. Test and CI values must be obviously throwaway.
+- **Never commit secrets**: passwords, tokens, keys or `.env` files. Test, CI and demo values must be obviously throwaway.
 - If you find a vulnerability, do **not** open a public issue. Report it privately through the repository's *Security* tab (*Report a vulnerability*).
-- Think about abuse when you add an endpoint that is public: who can call it, how often, and what it reveals.
-- A new public endpoint that can be abused (it creates data, sends email or checks
-  credentials) must be covered by the rate limiter. See `RateLimitConfig`.
+- Think about abuse when you add an endpoint that is public: who can call it, how often, and what it reveals. A public endpoint that can be abused (it creates data, sends email or checks credentials) must be covered by the rate limiter: see `RateLimitConfig`.
+- Anything that deletes data automatically must check that it is acting on what it thinks it is. The demo refuses to run on a database that holds anything but demo data.
 
 ## Documentation
 
 - Update the README and `docs/` when a change affects how the project is set up, run or used.
 - `docs/PROJECT_OVERVIEW.md` describes the purpose, structure, entities and roadmap. Keep it in sync when they change.
+- **The English documents are the source, and each one has a Spanish translation** next to it: `README.es.md`, `CONTRIBUTING.es.md` and `docs/PROJECT_OVERVIEW.es.md`. When you change a document, update its translation in the same pull request. Keep the same sections, code blocks and links, and keep the language link on the first lines.
+- `node docs/check-translations.mjs` checks that every translation keeps the structure of its original. It does not judge the translation, but it catches a section that was added on one side only. CI runs it.
+- When you change the interface in a visible way, regenerate the screenshots with `pnpm screenshots` (see the README) in the same pull request.
+- The demo data lives in `DemoData.java` and the screenshots and the demo end-to-end tests rely on it (`e2e/support/demo.ts`). If you change it, run `pnpm test:demo` and regenerate the screenshots.
 
 ## Reporting problems and proposing features
 

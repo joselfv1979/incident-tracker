@@ -1,9 +1,10 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import * as authApi from '@/api/auth'
-import type { AuthUser } from '@/api/auth'
+import type { AuthUser, Role } from '@/api/auth'
 import { ApiError } from '@/api/http'
 import { getTokenExpiry } from '@/utils/jwt'
+import * as demoApi from '@/api/demo'
 
 const STORAGE_KEY = 'auth.token'
 const MAX_TIMEOUT_MS = 2 ** 31 - 1
@@ -51,15 +52,24 @@ export const useAuthStore = defineStore('auth', () => {
     sessionStorage.removeItem(STORAGE_KEY)
   }
 
-  async function login(email: string, password: string) {
-    const response = await authApi.login(email, password)
-    setToken(response.accessToken)
+  async function startSession(accessToken: string) {
+    setToken(accessToken)
     try {
       user.value = await authApi.getMe()
     } catch (error) {
       logout()
       throw error
     }
+  }
+
+  async function login(email: string, password: string) {
+    const response = await authApi.login(email, password)
+    await startSession(response.accessToken)
+  }
+
+  async function loginAsDemo(role: Role) {
+    const response = await demoApi.demoLogin(role)
+    await startSession(response.accessToken)
   }
 
   /** Loads the current user after a page refresh, when only the token is stored. */
@@ -81,5 +91,5 @@ export const useAuthStore = defineStore('auth', () => {
 
   if (token.value) scheduleExpiry(token.value)
 
-  return { token, user, isAuthenticated, role, loadFailed, login, loadUser, logout }
+  return { token, user, isAuthenticated, role, loadFailed, login, loginAsDemo, loadUser, logout }
 })

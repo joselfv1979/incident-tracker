@@ -4,9 +4,11 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import * as authApi from '@/api/auth'
 import { ApiError } from '@/api/http'
+import { getDemoStatus } from '@/api/demo'
 import LoginView from '@/views/LoginView.vue'
 
 vi.mock('@/api/auth')
+vi.mock('@/api/demo')
 
 function fakeJwt(): string {
   const encode = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, '')
@@ -42,6 +44,12 @@ describe('LoginView', () => {
   beforeEach(() => {
     sessionStorage.clear()
     vi.resetAllMocks()
+    vi.mocked(getDemoStatus).mockResolvedValue({
+      enabled: false,
+      resetTime: null,
+      timeZone: null,
+      accounts: [],
+    })
   })
 
   it('shows an error for invalid credentials', async () => {
