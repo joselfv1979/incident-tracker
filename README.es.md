@@ -266,7 +266,11 @@ Necesita Docker (o Podman) y sustituye las imágenes de `docs/screenshots/`. Haz
 
 El producto está completo: autenticación y registro, gestión de incidencias, historial y comentarios, estadísticas, administración de usuarios, límite de peticiones, una interfaz rediseñada y accesible, un modo demostración y tests en todos los niveles (unitarios, de integración con Testcontainers y de extremo a extremo).
 
-Pendiente para un despliegue público: los Dockerfiles, la configuración de producción (secretos, proxy inverso y HTTPS) y el alojamiento. La hoja de ruta completa está en [`docs/PROJECT_OVERVIEW.es.md`](docs/PROJECT_OVERVIEW.es.md).
+Los Dockerfiles, la configuración de producción y la guía de despliegue están listos; queda publicar la demo. La hoja de ruta completa está en [`docs/PROJECT_OVERVIEW.es.md`](docs/PROJECT_OVERVIEW.es.md).
+
+## Despliegue
+
+La demo se ejecuta en un servidor gratuito Ampere (ARM) de Oracle Cloud con Docker Compose y Caddy, que obtiene solo el certificado HTTPS. GitHub Actions construye las imágenes y las publica en el GitHub Container Registry. La guía paso a paso está en [`docs/DEPLOYMENT.es.md`](docs/DEPLOYMENT.es.md).
 
 ## Contribuir
 

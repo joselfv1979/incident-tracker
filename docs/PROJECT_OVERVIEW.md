@@ -424,8 +424,8 @@ For each stage: what you practice, and a question to check that you can explain 
 
 ### Deployment
 
-- [ ] Choose the hosting: a VPS of your own or a managed platform.
-- [ ] Dockerfiles for the backend and the frontend, and a production Compose file with a persistent volume for the database.
+- [x] Choose the hosting: a VPS of your own or a managed platform.
+- [x] Dockerfiles for the backend and the frontend, and a production Compose file with a persistent volume for the database.
 - [ ] Production configuration: secrets outside the repository, a reverse proxy with HTTPS and the forwarding headers set safely. A real SMTP server is only needed if registration is open.
 - [ ] Expose the rate limit metrics to administrators only.
 - [ ] Publish the live demo and link it from the README.

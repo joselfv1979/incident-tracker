@@ -1,0 +1,40 @@
+# {$DOMAIN} is the public host name (see deploy/.env). Caddy gets and renews its HTTPS
+# certificate by itself, so ports 80 and 443 must be reachable from the internet.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# The API and its interactive documentation are served by the backend. Caddy sets
+	# X-Forwarded-For with the real address of the client and ignores the one a client sends,
+	# which is what the rate limiter needs.
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+	handle /v3/api-docs* {
+		reverse_proxy backend:8080
+	}
+	handle /swagger-ui* {
+		reverse_proxy backend:8080
+	}
+
+	# Everything else is the single-page application
+	handle {
+		root * /srv
+		try_files {path} /index.html
+
+		header {
+			Strict-Transport-Security "max-age=31536000"
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			X-Frame-Options "DENY"
+		}
+
+		# The files in /assets have a hash in their name: they never change
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@entry not path /assets/*
+		header @entry Cache-Control "no-cache"
+
+		file_server
+	}
+}

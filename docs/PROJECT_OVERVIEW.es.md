@@ -424,8 +424,8 @@ Para cada etapa: qué se practica, y una pregunta para comprobar que puedes expl
 
 ### Despliegue
 
-- [ ] Elegir el alojamiento: un VPS propio o una plataforma gestionada.
-- [ ] Dockerfiles del backend y del frontend, y un Compose de producción con un volumen persistente para la base de datos.
+- [x] Elegir el alojamiento: un VPS propio o una plataforma gestionada.
+- [x] Dockerfiles del backend y del frontend, y un Compose de producción con un volumen persistente para la base de datos.
 - [ ] Configuración de producción: secretos fuera del repositorio, un proxy inverso con HTTPS y las cabeceras de reenvío configuradas de forma segura. Un servidor SMTP real solo hace falta si el registro está abierto.
 - [ ] Exponer las métricas del límite de peticiones solo a los administradores.
 - [ ] Publicar la demo en vivo y enlazarla desde el README.
