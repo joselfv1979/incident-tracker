@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Build the application ---------------------------------------------------------------
-FROM node:24-slim AS build
+FROM node:25-slim AS build
 WORKDIR /app
 
 # The pnpm version is pinned in package.json ("packageManager")
