@@ -8,7 +8,12 @@ import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const DOCUMENTS = ['README.md', 'CONTRIBUTING.md', 'docs/PROJECT_OVERVIEW.md']
+const DOCUMENTS = [
+  'README.md',
+  'CONTRIBUTING.md',
+  'docs/PROJECT_OVERVIEW.md',
+  'docs/DEPLOYMENT.md',
+]
 
 const spanishOf = (file) => file.replace(/\.md$/, '.es.md')
 

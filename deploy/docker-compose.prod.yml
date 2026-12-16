@@ -1,0 +1,88 @@
+# The production stack: the database, the backend and the web server (the frontend plus Caddy).
+# Only the web server publishes ports. The database and the backend are reachable only from
+# inside the Compose network.
+name: incident-tracker
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: incidents_demo
+      POSTGRES_USER: incidents
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in deploy/.env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidents -d incidents_demo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 1g
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  backend:
+    image: ghcr.io/joselfv1979/incident-tracker-backend:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/incidents_demo
+      DB_USER: incidents
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in deploy/.env}
+      APP_BASE_URL: https://${DOMAIN:?Set DOMAIN in deploy/.env}
+      # The public demo: sample data, one-click access, no registration, daily reset
+      DEMO_ENABLED: "true"
+      DEMO_RESET_TIME: ${DEMO_RESET_TIME:-04:00}
+      DEMO_ZONE: ${DEMO_ZONE:-Europe/Madrid}
+      API_DOCS_ENABLED: "true"
+      RATE_LIMIT_ENABLED: "true"
+      # Behind Caddy: use the client address from X-Forwarded-For, which Caddy sets itself
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+    mem_limit: 1536m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  web:
+    image: ghcr.io/joselfv1979/incident-tracker-web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # The certificates: keep them, Let's Encrypt limits how many can be requested
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:2019/config/ > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    mem_limit: 256m
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

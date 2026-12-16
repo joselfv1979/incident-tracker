@@ -266,7 +266,11 @@ It needs Docker (or Podman) and replaces the images in `docs/screenshots/`. Comm
 
 The product is complete: authentication and registration, incident management, history and comments, statistics, user administration, rate limiting, a redesigned and accessible interface, a demo mode, and tests at every level (unit, integration with Testcontainers and end to end).
 
-Still to do for a public deployment: Dockerfiles, production configuration (secrets, reverse proxy and HTTPS) and the hosting. The full roadmap is in [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md).
+The Dockerfiles, the production configuration and the deployment guide are ready; what is left is publishing the demo. The full roadmap is in [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md).
+
+## Deployment
+
+The demo runs on a free Oracle Cloud Ampere (ARM) server with Docker Compose and Caddy, which gets the HTTPS certificate by itself. GitHub Actions builds the images and publishes them to the GitHub Container Registry. The step-by-step guide is in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Contributing
 
