@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Build -------------------------------------------------------------------------------
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:25-jdk AS build
 WORKDIR /workspace
 
 COPY .mvn .mvn
@@ -15,7 +15,7 @@ RUN --mount=type=cache,target=/root/.m2 \
     && cp target/*.jar app.jar
 
 # ---- Run ---------------------------------------------------------------------------------
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 
 # curl is only for the health check. The application runs as a user without privileges.
 RUN apt-get update \
