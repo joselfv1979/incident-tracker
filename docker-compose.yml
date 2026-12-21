@@ -18,7 +18,7 @@ services:
       retries: 10
 
   mailpit:
-    image: axllent/mailpit:v1.34.0
+    image: axllent/mailpit:v1.35.1
     container_name: incidents-mailpit
     restart: unless-stopped
     ports:
